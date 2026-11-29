@@ -1,0 +1,20 @@
+@startuml
+left to right direction
+actor Cliente
+component "API Proxy" as Proxy
+component "Mediator / Dispatcher" as Mediator
+queue "Trabajo" as Queue
+component "Worker Node 1" as N1
+component "Worker Node 2" as N2
+component "Worker Node 3" as N3
+component "Observer de métricas" as Observer
+Cliente --> Proxy
+Proxy --> Mediator
+Mediator --> Queue
+Queue --> N1
+Queue --> N2
+Queue --> N3
+N1 --> Observer
+N2 --> Observer
+N3 --> Observer
+@enduml

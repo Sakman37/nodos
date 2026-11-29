@@ -1,0 +1,225 @@
+[
+  [
+    "cover",
+    "Tejiendo redes",
+    "Simulación distribuida para rescatar excedentes",
+    "Arquitectura de Software · Unidad 2",
+    "Presenta el problema, el objetivo del mini proyecto y el caso de Alquimia Circular. Aclara que el experimento implementa un prototipo local de arquitectura distribuida para coordinar trabajos entre nodos lógicos. El nombre del curso es Arquitectura de Software y la actividad corresponde a la Unidad 2. La solución se construye sobre el flujo de publicación y reserva de excedentes del proyecto anterior. La intención de esta exposición es explicar decisiones de diseño, enseñar UML, ejecutar la simulación y analizar límites sin presentar la computadora local como nube real."
+  ],
+  [
+    "cards",
+    "El sistema distribuye el trabajo de rescate",
+    "Problema y solución",
+    [
+      [
+        "Problema",
+        "El pico de publicaciones y reservas puede saturar un único proceso."
+      ],
+      [
+        "Propuesta",
+        "Una API acepta solicitudes y las reparte a consumidores concurrentes."
+      ],
+      [
+        "Resultado",
+        "El flujo admite colas, reintentos, métricas y escalado por nodos."
+      ]
+    ],
+    "El caso conecta comercios, compradores y organizaciones receptoras con un sistema que recibe solicitudes de publicación y reserva de packs. El problema arquitectónico es que una única instancia tiene capacidad limitada durante picos y mezcla recepción, trabajo y registro. La propuesta agrega un punto de entrada, un mediador, una cola de trabajos y consumidores concurrentes. Los nodos procesan unidades de trabajo independientes. Esta estructura permite controlar presión y observar fallos. En esta demo los nodos son hilos locales; la arquitectura objetivo los convertiría en procesos o contenedores separados conectados por una red."
+  ],
+  [
+    "cards",
+    "Metas y requisitos que guían el diseño",
+    "Objetivos medibles",
+    [
+      [
+        "Funcional",
+        "Recibir, validar, distribuir y confirmar trabajos."
+      ],
+      [
+        "Concurrencia",
+        "Procesar varias solicitudes sin bloquear el receptor."
+      ],
+      [
+        "Calidad",
+        "Reintentar fallas transitorias y registrar cada resultado."
+      ]
+    ],
+    "Los objetivos funcionales son recibir una solicitud, validarla, ubicar un nodo disponible, ejecutar el trabajo y devolver un resultado. La arquitectura también debe mantener trazabilidad entre la solicitud inicial, los intentos y el nodo que la procesa. Como meta no funcional buscamos que el uso de varios consumidores aumente el rendimiento y que un error transitorio no se convierta automáticamente en una solicitud perdida. No afirmamos disponibilidad de producción: medimos un escenario local repetible y usamos las métricas para encontrar límites, no para prometer SLA."
+  ],
+  [
+    "image",
+    "Diagrama de componentes",
+    "componentes.png",
+    "Componentes",
+    "El diagrama muestra el cliente pasando por el proxy antes del mediador. El mediador distribuye mensajes hacia una cola y la cola alimenta nodos consumidores. El Observer escucha eventos para métricas y auditoría. Los componentes y contratos pueden separarse en servicios reales; aquí los hilos Worker y mensajes estructurados simulan independencia. El punto arquitectónico importante es que el cliente no necesita conocer qué nodo procesa cada solicitud. El mediador aplica el reparto y mantiene el control del flujo."
+  ],
+  [
+    "image",
+    "Secuencia entre nodos e hilos",
+    "secuencia.png",
+    "Secuencia",
+    "La secuencia parte de una petición al proxy, sigue por validación y encolado, y termina con un resultado del nodo. Si el trabajo falla de forma transitoria, el mediador puede registrar el evento y enviarlo a otro consumidor. El observador recibe eventos de éxito y fallo para calcular métricas. La demo usa mensajes de Worker threads y no transporte HTTP entre procesos. En producción el canal de comunicación sería un broker durable y la confirmación del trabajo tendría una clave idempotente para evitar duplicados."
+  ],
+  [
+    "image",
+    "Despliegue objetivo",
+    "despliegue.png",
+    "Despliegue",
+    "Este diagrama muestra el destino de producción: navegador, gateway, servicio de coordinación, base de datos administrada, broker y pool de workers. La demo local reemplaza estos servicios por un único proceso Node.js con tres hilos. La separación está modelada para que el código y los diagramas distingan simulación y despliegue real. Para llevarlo a nube habría que configurar identidad, TLS, almacenamiento durable, límites de consumo, observabilidad y políticas de red, además de provisionar los nodos."
+  ],
+  [
+    "cards",
+    "Cuatro patrones coordinan el sistema",
+    "Patrones aplicados",
+    [
+      [
+        "Proxy",
+        "Protege la entrada, valida y oculta el reparto interno."
+      ],
+      [
+        "Mediator",
+        "Centraliza el enrutamiento y la cola de trabajo."
+      ],
+      [
+        "Observer",
+        "Suscriptores reciben eventos de resultado y fallo."
+      ],
+      [
+        "Competing Consumers",
+        "Varios workers compiten por tareas independientes."
+      ]
+    ],
+    "Proxy actúa como fachada que valida y oculta detalles del pool. Mediator evita que los componentes se conozcan entre sí y concentra las decisiones de enrutamiento. Observer desacopla el procesamiento de la telemetría, de modo que un consumidor de métricas no detiene una reserva. Competing Consumers permite que varios workers procesen trabajos de una misma cola. Estos patrones no son gratuitos: aumentan piezas, observabilidad y tratamiento de duplicados. Se justifican si el volumen, el aislamiento o la necesidad de recuperación superan el costo operativo."
+  ],
+  [
+    "cards",
+    "Prototipo ejecutable en Node.js",
+    "Cómo reproducir",
+    [
+      [
+        "Inicio",
+        "npm run activity4"
+      ],
+      [
+        "Carga",
+        "npm run activity4 -- 120 4"
+      ],
+      [
+        "Salida",
+        "JSON con latencia, throughput, concurrencia y retries."
+      ]
+    ],
+    "La implementación usa solo módulos estándar de Node. El hilo principal crea los trabajos, aplica el mediador y asigna uno a cada Worker libre. Cada worker simula un nodo que espera un tiempo de procesamiento, calcula un valor simple y devuelve un mensaje. Se inyecta un fallo repetible en trabajos cuyo identificador es múltiplo de nueve, y esos intentos se reencolan una vez. Las métricas salen en JSON, así que se puede repetir con diferentes cantidades de trabajos y nodos. El README del repositorio tiene comandos y limitaciones."
+  ],
+  [
+    "stats",
+    "La corrida procesó 60 trabajos en tres nodos",
+    "Medición local",
+    [
+      [
+        "60 / 60",
+        "trabajos completados"
+      ],
+      [
+        "3",
+        "workers concurrentes"
+      ],
+      [
+        "91.68 jobs/s",
+        "throughput observado"
+      ],
+      [
+        "215.53 ms",
+        "latencia p95 local"
+      ]
+    ],
+    "Ejecuté la simulación con sesenta trabajos y tres nodos lógicos. Los sesenta se completaron, la concurrencia máxima observada fue tres y el reparto quedó entre diecinueve y veinticuatro trabajos por nodo incluyendo reintentos. El tiempo total de esta corrida fue aproximadamente 654 milisegundos, con throughput de alrededor de 92 trabajos por segundo y latencia p95 cercana a 216 milisegundos. Son observaciones de un solo equipo y una carga artificial, no una comparación controlada de hardware ni una prueba de red."
+  ],
+  [
+    "cards",
+    "Los reintentos evitaron perder seis trabajos",
+    "Robustez y cola",
+    [
+      [
+        "6 reintentos",
+        "Fallo transitorio simulado cada noveno trabajo."
+      ],
+      [
+        "0 perdidos",
+        "Todos los trabajos completaron al reintentar."
+      ],
+      [
+        "Riesgo",
+        "Duplicados y cola acumulada bajo carga real."
+      ]
+    ],
+    "Se simularon seis errores transitorios. El mediador detectó cada fallo, incrementó el contador y volvió a colocar el trabajo en la cola; el segundo intento terminó correctamente y no se perdieron solicitudes. Esto demuestra el flujo de recuperación, pero no demuestra tolerancia a caídas completas de nodos porque el proceso sigue vivo. En una implementación real se necesitarían tiempos de espera, límite de reintentos, cola de mensajes fallidos, idempotencia y un circuit breaker para cortar llamadas a un servicio que no responde. También habría que vigilar que el crecimiento de la cola no supere la capacidad de procesamiento."
+  ],
+  [
+    "cards",
+    "El experimento deja métricas y límites claros",
+    "Evaluación",
+    [
+      [
+        "Observado",
+        "Pool concurrente alcanza tres tareas simultáneas."
+      ],
+      [
+        "Cuello posible",
+        "Arranque de workers y cola central limitan lotes pequeños."
+      ],
+      [
+        "Siguiente medida",
+        "Comparar 1, 2, 3 y 4 nodos con varias repeticiones."
+      ]
+    ],
+    "Los resultados muestran reparto razonable y concurrencia, pero el tiempo medido incluye el arranque de los hilos y no hay una línea base de un solo nodo ejecutada con el mismo conjunto en esta corrida. Por eso no calculo aceleración ni afirmo eficiencia superior. El paso siguiente sería ejecutar varias repeticiones con tamaños de lote crecientes, comparar uno y varios nodos, reportar promedio y dispersión, y distinguir arranque de tiempo de servicio. También se debe medir longitud máxima de cola, uso de CPU y una carga con fallos de nodo."
+  ],
+  [
+    "cards",
+    "Para producción se requieren controles adicionales",
+    "Seguridad y evolución",
+    [
+      [
+        "Identidad",
+        "Autenticación, autorización y cuotas por comercio."
+      ],
+      [
+        "Datos",
+        "PostgreSQL, transacciones e idempotency keys."
+      ],
+      [
+        "Operación",
+        "Broker durable, logs, alertas, backup y carga."
+      ]
+    ],
+    "El prototipo no incorpora autenticación, autorización, base de datos, conexión real de red ni restricciones de operación. La versión productiva debe separar trabajadores como procesos o contenedores, conservar tareas en un broker durable y escribir las reservas en una base transaccional. El proxy debe aplicar TLS, identidad, cuotas y validación. Las métricas deben incluir errores, edad y tamaño de cola, latencia p95 y disponibilidad. Las reservas necesitan control atómico de inventario e idempotencia; de lo contrario una repetición de mensajes podría descontar unidades dos veces."
+  ],
+  [
+    "cards",
+    "Conclusión: desacoplar permite crecer con evidencia",
+    "Reflexión",
+    [
+      [
+        "Decisión",
+        "Comenzar con mediador y pool antes de microservicios completos."
+      ],
+      [
+        "Evidencia",
+        "La simulación exhibe concurrencia, eventos y retry."
+      ],
+      [
+        "Pendiente",
+        "Medir red real y validar carga antes del despliegue."
+      ]
+    ],
+    "La arquitectura separa recepción, distribución, ejecución y observación. Los patrones hacen visibles responsabilidades y permiten reemplazar la simulación local por una infraestructura en red. La corrida completó el lote y mostró cómo los reintentos evitan pérdidas en un error transitorio controlado. La decisión prudente es llevar primero el broker y el almacenamiento durable a un entorno de pruebas, medir bajo cargas repetidas y luego decidir cuántos nodos hacen falta. Gracias. Para el video final, recuerda pegar el enlace no listado en el informe y enviarlo con la entrega del LMS."
+  ],
+  [
+    "closing",
+    "Código, entregables y video",
+    "Repositorio y siguiente paso",
+    [],
+    "El código se sube al repositorio solicitado: https://github.com/Sakman37/nodos. Enlace del video: pendiente de pegar después de publicar en YouTube como no listado."
+  ]
+]

@@ -1,0 +1,15 @@
+@startuml
+node "Cliente" { artifact Navegador }
+cloud "Plataforma cloud" {
+ node "API Proxy / Gateway"
+ node "Servicio de coordinación"
+ queue "Broker durable"
+ database "PostgreSQL administrado"
+ node "Pool de workers"
+}
+Navegador --> "API Proxy / Gateway"
+"API Proxy / Gateway" --> "Servicio de coordinación"
+"Servicio de coordinación" --> "Broker durable"
+"Servicio de coordinación" --> "PostgreSQL administrado"
+"Broker durable" --> "Pool de workers"
+@enduml

@@ -5,7 +5,8 @@
   "description": "Prototipo académico de una plataforma de rescate de excedentes alimentarios",
   "type": "module",
   "scripts": {
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "activity4": "node src/activity4/simulation.mjs"
   },
   "engines": {
     "node": ">=20"

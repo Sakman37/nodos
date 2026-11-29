@@ -1,0 +1,20 @@
+{
+  "simulated": true,
+  "note": "Worker threads model independent nodes; this is a local simulation, not a network/cloud deployment.",
+  "jobsRequested": 60,
+  "jobsCompleted": 60,
+  "logicalNodes": 3,
+  "maxConcurrentWorkers": 3,
+  "retries": 6,
+  "lostJobs": 0,
+  "elapsedMs": 654.45,
+  "throughputJobsPerSecond": 91.68,
+  "averageEndToEndMs": 53.11,
+  "p95EndToEndMs": 215.53,
+  "jobsByNode": [
+    19,
+    23,
+    24
+  ],
+  "observerEvents": 66
+}

@@ -77,3 +77,14 @@ public/
 data/store.seed.json
 docs/uml/
 ```
+
+## Actividad 4: arquitectura distribuida simulada
+
+La carpeta `src/activity4/` contiene una simulación concurrente con tres nodos lógicos modelados como hilos `Worker`. Un proxy distribuye solicitudes; un mediador mantiene la cola y el pool de consumidores; un observador registra finalizaciones y reintentos. Se inyecta un error transitorio repetible para mostrar recuperación y medir pérdidas.
+
+```bash
+npm run activity4
+npm run activity4 -- 120 4
+```
+
+La salida JSON informa tiempo total, rendimiento, latencia media/p95, concurrencia, reparto por nodo y reintentos. Los hilos simulan nodos con paso de mensajes, pero comparten la máquina y no representan latencia de red, fallos de infraestructura ni un despliegue real. El informe, la presentación y los diagramas de la Actividad 4 están en `docs/activity4/`.

@@ -1,0 +1,15 @@
+@startuml
+actor Cliente
+participant Proxy
+participant Mediator
+queue Queue
+participant "Worker Node" as Node
+participant Observer
+Cliente -> Proxy: solicitud
+Proxy -> Mediator: validar y enrutar
+Mediator -> Queue: encolar
+Queue -> Node: asignar trabajo
+Node -> Observer: completar / fallar
+Node --> Mediator: resultado
+Mediator -> Queue: reintentar si aplica
+@enduml
